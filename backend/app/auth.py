@@ -1,6 +1,7 @@
 """
 JWT Authentication module.
 """
+import hashlib
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -13,17 +14,27 @@ from pydantic import BaseModel
 from .config import get_settings
 
 settings = get_settings()
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
-# --- Demo users (replace with database in production) ---
-DEMO_USERS = {
-    "admin": {
-        "username": "admin",
-        "hashed_password": pwd_context.hash("admin123"),
-        "role": "admin",
+
+def _hash_password(password: str) -> str:
+    """Hash password safely."""
+    return pwd_context.hash(password)
+
+
+def _init_demo_users() -> dict:
+    """Initialize demo users with pre-hashed passwords."""
+    return {
+        "admin": {
+            "username": "admin",
+            "hashed_password": _hash_password("admin123"),
+            "role": "admin",
+        }
     }
-}
+
+
+DEMO_USERS = _init_demo_users()
 
 
 class Token(BaseModel):
