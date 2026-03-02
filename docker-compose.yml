@@ -1,0 +1,94 @@
+# ==========================================
+# Smart Sales Forecasting System
+# Docker Compose Orchestration
+# ==========================================
+
+version: '3.9'
+
+services:
+  # --- PostgreSQL Database ---
+  db:
+    image: postgres:16-alpine
+    container_name: sales_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sales_forecast}
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_production}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-sales_forecast}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sales_network
+
+  # --- FastAPI Backend ---
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/backend.Dockerfile
+    container_name: sales_backend
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-sales_forecast}
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_in_production}
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key-change-in-production}
+      ML_ENGINE_URL: http://ml_engine:8001
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sales_network
+
+  # --- ML Engine Microservice ---
+  ml_engine:
+    build:
+      context: ./ml_engine
+      dockerfile: ../docker/ml_engine.Dockerfile
+    container_name: sales_ml_engine
+    restart: unless-stopped
+    environment:
+      MODEL_STORAGE_PATH: /app/models/saved
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8001:8001"
+    volumes:
+      - ml_models:/app/models/saved
+    networks:
+      - sales_network
+
+  # --- React Frontend ---
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+    container_name: sales_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - sales_network
+
+volumes:
+  postgres_data:
+    driver: local
+  ml_models:
+    driver: local
+
+networks:
+  sales_network:
+    driver: bridge
