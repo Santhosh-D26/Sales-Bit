@@ -14,9 +14,9 @@ from typing import Dict, Optional
 import pandas as pd
 import numpy as np
 
-from .models.arima import ARIMAForecaster
-from .models.prophet_model import ProphetForecaster
-from .models.lstm import LSTMForecaster
+from models.arima import ARIMAForecaster
+from models.prophet_model import ProphetForecaster
+from models.lstm import LSTMForecaster
 
 logger = logging.getLogger(__name__)
 

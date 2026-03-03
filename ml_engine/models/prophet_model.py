@@ -10,8 +10,11 @@ import logging
 from typing import Dict, Optional, List
 
 import numpy as np
+import os
 import pandas as pd
 from prophet import Prophet
+
+os.environ["CMDSTAN"] = "/root/.cmdstan/cmdstan-2.38.0"
 
 logger = logging.getLogger(__name__)
 

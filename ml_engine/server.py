@@ -13,9 +13,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from .models.arima import ARIMAForecaster
-from .models.prophet_model import ProphetForecaster
-from .models.lstm import LSTMForecaster
+from models.arima import ARIMAForecaster
+from models.prophet_model import ProphetForecaster
+from models.lstm import LSTMForecaster
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

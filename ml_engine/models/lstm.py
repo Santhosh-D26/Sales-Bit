@@ -35,7 +35,7 @@ class LSTMForecaster:
         self.forecast_horizon = forecast_horizon
         self.model: Optional[Sequential] = None
         self.scaler = MinMaxScaler(feature_range=(0, 1))
-        self.model_path = os.getenv("MODEL_STORAGE_PATH", "/app/models/saved")
+        self.model_path = os.getenv("MODEL_STORAGE_PATH", "/app/models/saved")  
 
     def create_sliding_window(self, data: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         """Create sliding window sequences for LSTM training."""
@@ -123,7 +123,7 @@ class LSTMForecaster:
             pred = self.model.predict(current_input, verbose=0)[0, 0]
             predictions.append(pred)
             # Slide window
-            new_input = np.append(current_input[0, 1:, :], [[[pred]]], axis=0)
+            new_input = np.append(current_input[0, 1:, :], [[pred]], axis=0)
             current_input = new_input.reshape(1, self.lookback, 1)
 
         # Inverse transform
