@@ -50,7 +50,7 @@ async def trigger_forecast(
             db_forecast = Forecast(
                 product_id=request.product_id,
                 model_name=request.model_name,
-                forecast_date=point["date"],
+                forecast_date=datetime.strptime(point["date"], "%Y-%m-%d").date(),
                 predicted_value=point["predicted_value"],
                 lower_bound=point.get("lower_bound"),
                 upper_bound=point.get("upper_bound"),

@@ -169,9 +169,12 @@ function App() {
         <div className="app-container">
             {/* Header */}
             <header className="dashboard-header">
-                <div>
-                    <h1>📊 Sales Forecast Dashboard</h1>
-                    <p className="subtitle">AI-Powered Analytics for Clothing Retail</p>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <img src="/logo.png" alt="MA'AT Metrics Logo" style={{ height: '60px', objectFit: 'contain' }} />
+                    <div>
+                        <h1>MA'AT Metrics</h1>
+                        <p className="subtitle">Balancing Data. Predicting Growth.</p>
+                    </div>
                 </div>
                 <div className="header-actions">
                     <div className="select-wrapper">
